@@ -22,7 +22,7 @@
             <t t-set="fmt" t-value="lambda v: '{:,.0f}'.format(v).replace(',', '.')"/>
             <style>
                 .ha { font-size: 11px; color: #1f2a37; }
-                .ha-title { background: #1f2a44; color: #fff; padding: 14px 18px; border-radius: 8px; }
+                .ha-title { background: #46606e; color: #fff; padding: 14px 18px; border-radius: 8px; }
                 .ha-title h2 { margin: 0; font-size: 20px; font-weight: bold; color: #fff; }
                 .ha-title .ha-sub { color: #cfd8e3; font-size: 11px; }
                 .ha-plate { background: #fff; color: #111; border: 2px solid #111; border-radius: 4px; padding: 2px 8px; font-weight: bold; letter-spacing: 1px; font-size: 14px; }
@@ -30,7 +30,7 @@
                 .ha-tiles td { background: #f1f4f8; border-radius: 6px; padding: 8px 10px; vertical-align: top; }
                 .ha-tiles .lbl { color: #6b7785; font-size: 9px; text-transform: none; display: block; }
                 .ha-tiles .val { font-size: 16px; font-weight: bold; }
-                .ha-h { font-size: 13px; font-weight: bold; color: #1f2a44; border-bottom: 2px solid #1f2a44; padding-bottom: 3px; margin: 16px 0 8px; }
+                .ha-h { font-size: 13px; font-weight: bold; color: #3f5866; border-bottom: 2px solid #3f5866; padding-bottom: 3px; margin: 16px 0 8px; }
                 .ha-info td { padding: 2px 8px 2px 0; vertical-align: top; }
                 .ha-info .k { color: #6b7785; width: 110px; }
                 .ha-zones { width: 100%; border-collapse: collapse; }

@@ -5,7 +5,7 @@
             <t t-set="bad_conditions" t-value="('scratch', 'dent', 'broken', 'missing')"/>
             <style>
                 .o_hp { max-width: 880px; margin: 0 auto; padding-bottom: 96px; }
-                .o_hp_hero { border-radius: 1rem; background: linear-gradient(135deg, #1f2a44, #2f4a6d); color: #fff; padding: 1.25rem 1.25rem 1rem; }
+                .o_hp_hero { border-radius: 1rem; background: linear-gradient(135deg, #3f5866, #5f8597); color: #fff; padding: 1.25rem 1.25rem 1rem; }
                 .o_hp_hero h1 { font-size: 1.45rem; font-weight: 700; margin: .35rem 0 .75rem; line-height: 1.2; }
                 .o_hp_plate { display: inline-block; background: #fff; color: #111; border: 2px solid #111; border-radius: .4rem; padding: .05rem .55rem; font-weight: 800; letter-spacing: .08em; }
                 .o_hp_kicker { font-size: .8rem; opacity: .8; }
