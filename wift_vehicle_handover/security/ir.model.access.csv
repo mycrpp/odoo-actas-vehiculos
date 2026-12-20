@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vehicle_handover_employee,vehicle.handover employee,model_vehicle_handover,base.group_user,1,0,0,0
+access_vehicle_handover_user,vehicle.handover user,model_vehicle_handover,group_handover_user,1,1,1,0
+access_vehicle_handover_manager,vehicle.handover manager,model_vehicle_handover,group_handover_manager,1,1,1,1
+access_vehicle_handover_line_employee,vehicle.handover.line employee,model_vehicle_handover_line,base.group_user,1,0,0,0
+access_vehicle_handover_line_user,vehicle.handover.line user,model_vehicle_handover_line,group_handover_user,1,1,1,1
+access_vehicle_handover_zone_employee,vehicle.handover.zone employee,model_vehicle_handover_zone,base.group_user,1,0,0,0
+access_vehicle_handover_zone_manager,vehicle.handover.zone manager,model_vehicle_handover_zone,group_handover_manager,1,1,1,1

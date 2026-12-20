@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_inherit_handover" model="ir.ui.view">
+        <field name="name">project.project.form.handover</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_handovers" type="object" class="oe_stat_button" icon="fa-car"
+                        groups="wift_vehicle_handover.group_handover_user" invisible="not handover_count">
+                    <field name="handover_count" widget="statinfo" string="Actas"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

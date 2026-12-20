@@ -1,0 +1,93 @@
+.o_handover_form {
+    .o_handover_plate {
+        display: inline-block;
+        padding: 0.1rem 0.6rem;
+        border: 2px solid $o-gray-800;
+        border-radius: 0.35rem;
+        background: $o-white;
+        color: $o-gray-900;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        font-size: 1.05rem;
+    }
+    .o_handover_tile {
+        height: 100%;
+        padding: 0.75rem 0.9rem;
+        border: 1px solid $o-gray-300;
+        border-radius: 0.6rem;
+        background: $o-gray-100;
+    }
+    .o_handover_tile_label {
+        display: block;
+        margin-bottom: 0.25rem;
+        color: $o-gray-600;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .o_handover_big, .o_handover_big input {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+    .o_handover_tile .o_field_selection_badge .btn { padding: 0.15rem 0.5rem; }
+}
+.o_handover_section {
+    color: $o-gray-600;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+}
+.o_handover_line_form .o_field_selection_badge .btn { padding: 0.4rem 0.8rem; }
+.o_handover_zone_kanban {
+    .o_kanban_record { min-width: 220px; }
+    .o_handover_zone_card {
+        border-top: 4px solid $success;
+        &.is-damage { border-top-color: $warning; }
+        &.is-new-damage { border-top-color: $danger; }
+    }
+    .o_handover_zone_img {
+        position: relative;
+        height: 140px;
+        background: $o-gray-100;
+        img { width: 100%; height: 100%; object-fit: cover; }
+    }
+    .o_handover_zone_empty {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        color: $o-gray-500;
+        font-size: 0.85rem;
+    }
+    .o_handover_zone_count {
+        position: absolute;
+        right: 0.4rem;
+        bottom: 0.4rem;
+        padding: 0.05rem 0.45rem;
+        border-radius: 1rem;
+        background: rgba(0, 0, 0, 0.65);
+        color: #fff;
+        font-size: 0.8rem;
+    }
+    .o_handover_zone_comment {
+        display: -webkit-box !important;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}
+.o_kanban_view .o_handover_plate {
+    display: inline-block;
+    padding: 0 0.45rem;
+    border: 2px solid $o-gray-800;
+    border-radius: 0.3rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
+
+@include media-breakpoint-down(md) {
+    .o_handover_form .oe_title h1 { font-size: 1.25rem; }
+    .o_handover_form .oe_title h1 input { font-size: 1.25rem; text-overflow: ellipsis; }
+    .o_handover_zone_kanban .o_handover_zone_img { height: 170px; }
+}

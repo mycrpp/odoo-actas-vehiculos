@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_handover_root" name="Actas" sequence="221"
+              web_icon="fleet,static/description/icon.png"
+              groups="wift_vehicle_handover.group_handover_user"/>
+    <menuitem id="menu_handover_list" name="Actas" parent="menu_handover_root"
+              action="action_vehicle_handover" sequence="10"/>
+    <menuitem id="menu_handover_config" name="Configuración" parent="menu_handover_root" sequence="90"
+              groups="wift_vehicle_handover.group_handover_manager"/>
+    <menuitem id="menu_handover_zones" name="Zonas del vehículo" parent="menu_handover_config"
+              action="action_vehicle_handover_zone" sequence="10"/>
+    <!-- Acceso directo desde Flota -->
+    <menuitem id="menu_fleet_handover" name="Actas" parent="fleet.fleet_vehicles"
+              action="action_vehicle_handover" sequence="50"
+              groups="wift_vehicle_handover.group_handover_user"/>
+</odoo>

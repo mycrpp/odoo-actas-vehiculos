@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_vehicle_handover" model="ir.actions.report">
+        <field name="name">Acta de vehículo</field>
+        <field name="model">vehicle.handover</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">wift_vehicle_handover.report_vehicle_handover</field>
+        <field name="report_file">wift_vehicle_handover.report_vehicle_handover</field>
+        <field name="print_report_name">object._get_report_filename()</field>
+        <field name="binding_model_id" ref="model_vehicle_handover"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_vehicle_handover_document">
+        <t t-call="web.external_layout">
+            <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+            <t t-set="type_label" t-value="dict(o._fields['handover_type'].selection).get(o.handover_type)"/>
+            <t t-set="fuel_label" t-value="dict(o._fields['fuel_level'].selection).get(o.fuel_level)"/>
+            <t t-set="unit_label" t-value="dict(o.vehicle_id._fields['odometer_unit'].selection).get(o.odometer_unit)"/>
+            <t t-set="conditions" t-value="dict(o.line_ids._fields['condition'].selection)"/>
+            <t t-set="bad" t-value="('scratch', 'dent', 'broken', 'missing')"/>
+            <t t-set="fmt" t-value="lambda v: '{:,.0f}'.format(v).replace(',', '.')"/>
+            <style>
+                .ha { font-size: 11px; color: #1f2a37; }
+                .ha-title { background: #1f2a44; color: #fff; padding: 14px 18px; border-radius: 8px; }
+                .ha-title h2 { margin: 0; font-size: 20px; font-weight: bold; color: #fff; }
+                .ha-title .ha-sub { color: #cfd8e3; font-size: 11px; }
+                .ha-plate { background: #fff; color: #111; border: 2px solid #111; border-radius: 4px; padding: 2px 8px; font-weight: bold; letter-spacing: 1px; font-size: 14px; }
+                .ha-tiles { width: 100%; border-collapse: separate; border-spacing: 6px; margin: 6px -6px; }
+                .ha-tiles td { background: #f1f4f8; border-radius: 6px; padding: 8px 10px; vertical-align: top; }
+                .ha-tiles .lbl { color: #6b7785; font-size: 9px; text-transform: none; display: block; }
+                .ha-tiles .val { font-size: 16px; font-weight: bold; }
+                .ha-h { font-size: 13px; font-weight: bold; color: #1f2a44; border-bottom: 2px solid #1f2a44; padding-bottom: 3px; margin: 16px 0 8px; }
+                .ha-info td { padding: 2px 8px 2px 0; vertical-align: top; }
+                .ha-info .k { color: #6b7785; width: 110px; }
+                .ha-zones { width: 100%; border-collapse: collapse; }
+                .ha-zones th { background: #f1f4f8; text-align: left; padding: 5px 6px; font-size: 10px; color: #4b5563; }
+                .ha-zones td { border-bottom: 1px solid #e5e7eb; padding: 5px 6px; vertical-align: top; }
+                .ha-pill { display: inline-block; border-radius: 10px; padding: 1px 8px; font-size: 10px; font-weight: bold; }
+                .ha-ok { background: #d1f2dc; color: #14632e; }
+                .ha-warn { background: #fdf0cf; color: #7a5600; }
+                .ha-bad { background: #fadbd8; color: #8a1c13; }
+                .ha-new { background: #dc3545; color: #fff; }
+                .ha-zone-h { background: #f1f4f8; padding: 5px 8px; border-radius: 4px; margin: 10px 0 5px; }
+                .ha-photo { display: inline-block; width: 32%; margin: 0 1% 6px 0; vertical-align: top; }
+                .ha-photo img { width: 100%; max-height: 180px; border-radius: 4px; }
+                .ha-sign td { width: 50%; text-align: center; vertical-align: bottom; padding: 0 12px; }
+                .ha-sign .box { height: 90px; }
+                .ha-sign .line { border-top: 1px solid #1f2a37; padding-top: 4px; }
+            </style>
+            <div class="page ha">
+                <div class="ha-title">
+                    <table style="width: 100%;"><tr>
+                        <td>
+                            <div class="ha-sub"><t t-out="o.name"/><t t-if="o.state == 'draft'"> · BORRADOR</t><t t-if="o.state == 'cancel'"> · ANULADA</t></div>
+                            <h2 t-out="type_label"/>
+                        </td>
+                        <td style="text-align: right; vertical-align: middle;">
+                            <span class="ha-plate" t-out="o.license_plate"/>
+                        </td>
+                    </tr></table>
+                </div>
+
+                <table class="ha-tiles"><tr>
+                    <td><span class="lbl">Vehículo</span><span class="val" style="font-size: 13px;" t-out="o.vehicle_id.model_id.display_name or o.vehicle_id.display_name"/></td>
+                    <td><span class="lbl">Kilometraje</span><span class="val"><t t-out="fmt(o.odometer)"/> <t t-out="unit_label"/></span></td>
+                    <td t-if="o.fuel_level"><span class="lbl">Combustible</span><span class="val" t-out="fuel_label"/></td>
+                    <td t-if="o.vehicle_fuel_type in ('electric', 'plug_in_hybrid_diesel', 'plug_in_hybrid_gasoline')"><span class="lbl">Batería</span><span class="val"><t t-out="o.battery_level"/> %</span></td>
+                    <td t-if="o.previous_handover_id"><span class="lbl">Km desde la entrega</span><span class="val" t-out="fmt(o.distance_since_previous)"/></td>
+                    <td t-if="o.previous_handover_id"><span class="lbl">Daños nuevos</span>
+                        <span class="val" t-att-style="'color: #dc3545;' if o.new_damage_count else ''" t-out="o.new_damage_count"/></td>
+                </tr></table>
+
+                <table style="width: 100%;"><tr>
+                    <td style="width: 50%; vertical-align: top;">
+                        <div class="ha-h">Cliente y contrato</div>
+                        <table class="ha-info">
+                            <tr><td class="k">Cliente</td><td><t t-out="o.partner_id.name"/></td></tr>
+                            <tr t-if="o.partner_id.vat"><td class="k">RUT</td><td t-out="o.partner_id.vat"/></tr>
+                            <tr t-if="o.project_id"><td class="k">Proyecto</td><td t-out="o.project_id.name"/></tr>
+                            <tr t-if="o.sale_order_id"><td class="k">Suscripción</td><td t-out="o.sale_order_id.name"/></tr>
+                            <tr t-if="o.task_id"><td class="k">Tarea</td><td t-out="o.task_id.name"/></tr>
+                        </table>
+                    </td>
+                    <td style="width: 50%; vertical-align: top;">
+                        <div class="ha-h">Vehículo</div>
+                        <table class="ha-info">
+                            <tr><td class="k">Patente</td><td t-out="o.license_plate"/></tr>
+                            <tr t-if="o.vin_sn"><td class="k">N° de chasis</td><td t-out="o.vin_sn"/></tr>
+                            <tr t-if="o.replaced_vehicle_id"><td class="k">Vehículo titular</td><td t-out="o.replaced_vehicle_id.display_name"/></tr>
+                            <tr><td class="k">Fecha</td><td><span t-field="o.date"/></td></tr>
+                            <tr><td class="k">Responsable</td><td t-out="o.user_id.name"/></tr>
+                            <tr t-if="o.previous_handover_id"><td class="k">Acta anterior</td>
+                                <td><t t-out="o.previous_handover_id.name"/> (<t t-out="fmt(o.previous_odometer)"/> km)</td></tr>
+                        </table>
+                    </td>
+                </tr></table>
+
+                <div class="ha-h">Estado por zona</div>
+                <table class="ha-zones">
+                    <thead><tr>
+                        <th style="width: 22%;">Zona</th>
+                        <th t-if="o.previous_handover_id" style="width: 15%;">Antes</th>
+                        <th style="width: 18%;">Estado</th>
+                        <th style="width: 8%;">Fotos</th>
+                        <th>Comentario</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><strong t-out="line.zone_id.name"/></td>
+                            <td t-if="o.previous_handover_id" style="color: #6b7785;" t-out="conditions.get(line.previous_condition) or '-'"/>
+                            <td>
+                                <span t-attf-class="ha-pill #{'ha-ok' if line.condition == 'ok' else ('ha-bad' if line.condition in bad else 'ha-warn')}" t-out="conditions.get(line.condition)"/>
+                                <span t-if="line.is_new_damage" class="ha-pill ha-new">Nuevo</span>
+                            </td>
+                            <td t-out="line.photo_count"/>
+                            <td t-out="line.comment or ''"/>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <table style="width: 100%;"><tr>
+                    <td style="width: 50%; vertical-align: top;">
+                        <div class="ha-h">Accesorios y documentos</div>
+                        <div>Llaves: <strong t-out="o.keys_count"/></div>
+                        <t t-foreach="[('Rueda de repuesto', o.has_spare_tire), ('Gata y llave de ruedas', o.has_jack), ('Botiquín y triángulos', o.has_safety_kit), ('Documentos (padrón, permiso, SOAP)', o.has_documents)]" t-as="acc">
+                            <div><span t-att-style="'color: #14632e;' if acc[1] else 'color: #8a1c13;'" t-out="'✔' if acc[1] else '✘'"/> <t t-out="acc[0]"/></div>
+                        </t>
+                    </td>
+                    <td style="width: 50%; vertical-align: top;" t-if="not is_html_empty(o.notes)">
+                        <div class="ha-h">Observaciones</div>
+                        <div t-field="o.notes"/>
+                    </td>
+                </tr></table>
+
+                <div style="page-break-before: always;"/>
+                <div class="ha-h" style="margin-top: 0;">Registro fotográfico</div>
+                <t t-foreach="o.line_ids" t-as="line">
+                    <t t-set="uris" t-value="line._get_photo_data_uris()"/>
+                    <div t-if="uris" style="page-break-inside: avoid;">
+                        <div class="ha-zone-h">
+                            <strong t-out="line.zone_id.name"/>
+                            <span t-attf-class="ha-pill #{'ha-ok' if line.condition == 'ok' else ('ha-bad' if line.condition in bad else 'ha-warn')}" t-out="conditions.get(line.condition)"/>
+                            <span t-if="line.is_new_damage" class="ha-pill ha-new">Nuevo</span>
+                            <span t-if="line.comment" style="color: #4b5563;"> · <t t-out="line.comment"/></span>
+                        </div>
+                        <t t-foreach="uris" t-as="uri"><div class="ha-photo"><img t-att-src="uri"/></div></t>
+                    </div>
+                </t>
+
+                <div style="page-break-inside: avoid; margin-top: 18px;">
+                    <div class="ha-h">Firmas</div>
+                    <p style="color: #4b5563;">
+                        El cliente declara recibir o entregar el vehículo en el estado descrito en esta acta,
+                        incluido el registro fotográfico.
+                    </p>
+                    <table class="ha-sign" style="width: 100%; margin-top: 10px;"><tr>
+                        <td>
+                            <div class="box"><img t-if="o.customer_signature" t-att-src="image_data_uri(o.customer_signature)" style="max-height: 90px; max-width: 260px;"/></div>
+                            <div class="line">
+                                <strong t-out="o.customer_signed_by or o.partner_id.name"/><br/>
+                                Cliente<t t-if="o.customer_signed_on"> · <span t-field="o.customer_signed_on"/></t>
+                                <t t-if="o.customer_signed_remotely"> · firmada en línea</t>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="box"><img t-if="o.user_signature" t-att-src="image_data_uri(o.user_signature)" style="max-height: 90px; max-width: 260px;"/></div>
+                            <div class="line"><strong t-out="o.user_id.name"/><br/>Responsable <t t-out="o.company_id.name"/></div>
+                        </td>
+                    </tr></table>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_vehicle_handover">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="wift_vehicle_handover.report_vehicle_handover_document" t-lang="o.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

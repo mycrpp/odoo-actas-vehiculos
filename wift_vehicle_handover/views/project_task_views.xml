@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_task_view_form_inherit_handover" model="ir.ui.view">
+        <field name="name">project.task.form.handover</field>
+        <field name="model">project.task</field>
+        <field name="inherit_id" ref="project.view_task_form2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_handover" type="object" string="Nueva acta" class="btn-primary" icon="fa-car"
+                        groups="wift_vehicle_handover.group_handover_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_handovers" type="object" class="oe_stat_button" icon="fa-car"
+                        groups="wift_vehicle_handover.group_handover_user" invisible="not handover_count">
+                    <field name="handover_count" widget="statinfo" string="Actas"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_id'][hasclass('o_task_customer_field')]" position="after">
+                <field name="handover_vehicle_id" groups="wift_vehicle_handover.group_handover_user"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

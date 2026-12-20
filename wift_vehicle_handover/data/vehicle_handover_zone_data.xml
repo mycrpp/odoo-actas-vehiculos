@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="zone_front" model="vehicle.handover.zone">
+        <field name="name">Frontal</field>
+        <field name="sequence">10</field>
+        <field name="instructions">Parachoques, capó, focos y parabrisas</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_left" model="vehicle.handover.zone">
+        <field name="name">Lateral izquierdo</field>
+        <field name="sequence">20</field>
+        <field name="instructions">Puertas, espejo y llantas del lado izquierdo</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_right" model="vehicle.handover.zone">
+        <field name="name">Lateral derecho</field>
+        <field name="sequence">30</field>
+        <field name="instructions">Puertas, espejo y llantas del lado derecho</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_rear" model="vehicle.handover.zone">
+        <field name="name">Trasera</field>
+        <field name="sequence">40</field>
+        <field name="instructions">Parachoques, portalón, focos y patente</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_roof" model="vehicle.handover.zone">
+        <field name="name">Techo</field>
+        <field name="sequence">50</field>
+        <field name="instructions">Techo y vidrios superiores</field>
+        <field name="photo_required" eval="False"/>
+    </record>
+    <record id="zone_interior_front" model="vehicle.handover.zone">
+        <field name="name">Interior delantero</field>
+        <field name="sequence">60</field>
+        <field name="instructions">Asientos, volante, consola y tapiz</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_interior_rear" model="vehicle.handover.zone">
+        <field name="name">Interior trasero</field>
+        <field name="sequence">70</field>
+        <field name="instructions">Asientos traseros y tapiz</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_dashboard" model="vehicle.handover.zone">
+        <field name="name">Tablero y odómetro</field>
+        <field name="sequence">80</field>
+        <field name="instructions">Foto del kilometraje y nivel de combustible o batería</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_trunk" model="vehicle.handover.zone">
+        <field name="name">Maletero</field>
+        <field name="sequence">90</field>
+        <field name="instructions">Maletero, rueda de repuesto y herramientas</field>
+        <field name="photo_required" eval="True"/>
+    </record>
+    <record id="zone_tires" model="vehicle.handover.zone">
+        <field name="name">Neumáticos</field>
+        <field name="sequence">100</field>
+        <field name="instructions">Estado de los cuatro neumáticos</field>
+        <field name="photo_required" eval="False"/>
+    </record>
+    <record id="zone_other_damage" model="vehicle.handover.zone">
+        <field name="name">Daños adicionales</field>
+        <field name="sequence">110</field>
+        <field name="instructions">Cualquier otro daño visible</field>
+        <field name="photo_required" eval="False"/>
+    </record>
+</odoo>

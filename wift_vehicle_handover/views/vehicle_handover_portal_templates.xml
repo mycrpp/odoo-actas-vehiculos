@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_vehicle_handover_page" name="Acta de vehículo (portal)">
+        <t t-call="portal.portal_layout">
+            <t t-set="bad_conditions" t-value="('scratch', 'dent', 'broken', 'missing')"/>
+            <style>
+                .o_hp { max-width: 880px; margin: 0 auto; padding-bottom: 96px; }
+                .o_hp_hero { border-radius: 1rem; background: linear-gradient(135deg, #1f2a44, #2f4a6d); color: #fff; padding: 1.25rem 1.25rem 1rem; }
+                .o_hp_hero h1 { font-size: 1.45rem; font-weight: 700; margin: .35rem 0 .75rem; line-height: 1.2; }
+                .o_hp_plate { display: inline-block; background: #fff; color: #111; border: 2px solid #111; border-radius: .4rem; padding: .05rem .55rem; font-weight: 800; letter-spacing: .08em; }
+                .o_hp_kicker { font-size: .8rem; opacity: .8; }
+                .o_hp_tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: .6rem; margin-top: 1rem; }
+                .o_hp_tile { background: rgba(255,255,255,.1); border-radius: .7rem; padding: .55rem .75rem; }
+                .o_hp_tile span { display: block; font-size: .75rem; opacity: .8; }
+                .o_hp_tile strong { font-size: 1.15rem; }
+                .o_hp_zone { border: 1px solid #e3e6ea; border-left: 5px solid #28a745; border-radius: .75rem; padding: .85rem; margin-bottom: .75rem; background: #fff; }
+                .o_hp_zone.is-damage { border-left-color: #f0ad4e; }
+                .o_hp_zone.is-bad { border-left-color: #dc3545; }
+                .o_hp_photos { display: flex; gap: .5rem; overflow-x: auto; scroll-snap-type: x mandatory; margin-top: .6rem; }
+                .o_hp_photos img { height: 150px; border-radius: .5rem; scroll-snap-align: start; flex: none; }
+                .o_hp_section { font-size: .85rem; font-weight: 700; color: #6c757d; margin: 1.5rem 0 .6rem; }
+                .o_hp_acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .35rem 1rem; }
+                .o_hp_bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; background: #fff; border-top: 1px solid #dee2e6; padding: .75rem 1rem; box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+                .o_hp_bar .btn { min-height: 48px; }
+            </style>
+            <div class="o_hp py-3">
+                <div t-if="message == 'signed'" class="alert alert-success d-flex gap-2 align-items-center" role="status">
+                    <i class="fa fa-check-circle fa-2x" title="Firmada"/>
+                    <div><strong>¡Gracias!</strong> El acta quedó firmada y le enviamos una copia por correo.</div>
+                </div>
+
+                <div class="o_hp_hero">
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="o_hp_kicker"><t t-out="handover.company_id.name"/> · <t t-out="handover.name"/></span>
+                        <span t-if="handover.state == 'signed'" class="badge text-bg-success">Firmada</span>
+                        <span t-elif="handover.state == 'to_sign'" class="badge text-bg-warning">Pendiente de firma</span>
+                        <span t-elif="handover.state == 'cancel'" class="badge text-bg-danger">Anulada</span>
+                    </div>
+                    <h1 t-out="type_label"/>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="o_hp_plate" t-out="handover.license_plate"/>
+                        <span t-out="handover.vehicle_id.model_id.display_name or handover.vehicle_id.display_name"/>
+                    </div>
+                    <div class="o_hp_tiles">
+                        <div class="o_hp_tile"><span>Kilometraje</span>
+                            <strong><t t-out="'{:,.0f}'.format(handover.odometer).replace(',', '.')"/> <t t-out="dict(handover.vehicle_id._fields['odometer_unit'].selection).get(handover.odometer_unit)"/></strong></div>
+                        <div class="o_hp_tile" t-if="handover.fuel_level"><span>Combustible</span><strong t-out="fuel_label"/></div>
+                        <div class="o_hp_tile" t-if="handover.vehicle_fuel_type in ('electric', 'plug_in_hybrid_diesel', 'plug_in_hybrid_gasoline')">
+                            <span>Batería</span><strong><t t-out="handover.battery_level"/> %</strong></div>
+                        <div class="o_hp_tile"><span>Fecha</span><strong t-field="handover.date" t-options="{'widget': 'date'}"/></div>
+                        <div class="o_hp_tile"><span>Fotos</span><strong t-out="handover.photo_count"/></div>
+                    </div>
+                </div>
+
+                <div t-if="handover.state == 'to_sign'" class="alert alert-warning mt-3 mb-0" role="status">
+                    <i class="fa fa-info-circle me-1" title="Info"/>Revise el estado del vehículo y las fotos. Si está de acuerdo, firme al final de la página.
+                </div>
+                <div t-if="handover.state == 'signed'" class="alert alert-light border mt-3 mb-0" role="status">
+                    <i class="fa fa-pencil me-1" title="Firma"/>Firmada por <strong t-out="handover.customer_signed_by"/>
+                    el <span t-field="handover.customer_signed_on"/>.
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <a t-att-href="report_url" class="btn btn-outline-secondary"><i class="fa fa-download me-1" title="Descargar"/>Descargar PDF</a>
+                </div>
+
+                <div class="o_hp_section">Datos del acta</div>
+                <div class="card"><div class="card-body row g-2">
+                    <div class="col-sm-6"><small class="text-muted d-block">Cliente</small><t t-out="handover.partner_id.name"/></div>
+                    <div class="col-sm-6" t-if="handover.sale_order_id"><small class="text-muted d-block">Suscripción</small><t t-out="handover.sale_order_id.name"/></div>
+                    <div class="col-sm-6" t-if="handover.replaced_vehicle_id"><small class="text-muted d-block">Vehículo titular</small><t t-out="handover.replaced_vehicle_id.display_name"/></div>
+                    <div class="col-sm-6"><small class="text-muted d-block">Responsable</small><t t-out="handover.user_id.name"/></div>
+                </div></div>
+
+                <div class="o_hp_section">Estado por zona</div>
+                <t t-foreach="handover.line_ids" t-as="line">
+                    <div t-attf-class="o_hp_zone #{'is-bad' if line.condition in bad_conditions else ('is-damage' if line.condition != 'ok' else '')}">
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <strong t-out="line.zone_id.name"/>
+                            <span>
+                                <span t-if="line.is_new_damage" class="badge text-bg-danger me-1">Nuevo</span>
+                                <span t-attf-class="badge #{'text-bg-success' if line.condition == 'ok' else ('text-bg-danger' if line.condition in bad_conditions else 'text-bg-warning')}"
+                                      t-out="conditions.get(line.condition)"/>
+                            </span>
+                        </div>
+                        <div t-if="line.comment" class="text-muted mt-1" t-out="line.comment"/>
+                        <t t-set="uris" t-value="line._get_photo_data_uris(size=640)"/>
+                        <div t-if="uris" class="o_hp_photos">
+                            <t t-foreach="uris" t-as="uri"><img t-att-src="uri" loading="lazy" alt="Foto"/></t>
+                        </div>
+                    </div>
+                </t>
+
+                <div class="o_hp_section">Accesorios y documentos</div>
+                <div class="card"><div class="card-body o_hp_acc">
+                    <div><i class="fa fa-key me-2 text-muted" title="Llaves"/><t t-out="handover.keys_count"/> llave(s)</div>
+                    <t t-foreach="[('Rueda de repuesto', handover.has_spare_tire), ('Gata y llave de ruedas', handover.has_jack), ('Botiquín y triángulos', handover.has_safety_kit), ('Documentos del vehículo', handover.has_documents)]" t-as="acc">
+                        <div><i t-attf-class="fa #{'fa-check text-success' if acc[1] else 'fa-times text-danger'} me-2" t-att-title="'Sí' if acc[1] else 'No'"/><t t-out="acc[0]"/></div>
+                    </t>
+                </div></div>
+
+                <div t-if="not is_html_empty(handover.notes)">
+                    <div class="o_hp_section">Observaciones</div>
+                    <div class="card"><div class="card-body" t-field="handover.notes"/></div>
+                </div>
+
+                <div t-if="handover.state == 'to_sign'" class="o_hp_bar">
+                    <div class="d-flex gap-2 align-items-center" style="max-width: 880px; margin: 0 auto;">
+                        <div class="flex-grow-1 small text-muted d-none d-sm-block">Al firmar, confirma el estado del vehículo descrito en esta acta.</div>
+                        <button class="btn btn-primary btn-lg flex-grow-1 flex-sm-grow-0" data-bs-toggle="modal" data-bs-target="#modal_handover_sign">
+                            <i class="fa fa-pencil me-1" title="Firmar"/>Firmar acta
+                        </button>
+                    </div>
+                </div>
+
+                <div t-if="handover.state == 'to_sign'" role="dialog" class="modal fade" id="modal_handover_sign">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <header class="modal-header">
+                                <h4 class="modal-title">Firmar el acta</h4>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"/>
+                            </header>
+                            <main class="modal-body">
+                                <p>
+                                    Al firmar, declara que el vehículo patente <strong t-out="handover.license_plate"/>
+                                    está en el estado descrito en esta acta, incluidas las fotos.
+                                </p>
+                                <t t-call="portal.signature_form">
+                                    <t t-set="call_url" t-value="handover.get_portal_url(suffix='/accept')"/>
+                                    <t t-set="default_name" t-value="handover.partner_id.name"/>
+                                    <t t-set="send_label">Firmar</t>
+                                </t>
+                            </main>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

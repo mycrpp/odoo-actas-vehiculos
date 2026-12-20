@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="mail_template_handover_sign_request" model="mail.template">
+        <field name="name">Acta de vehículo: solicitud de firma</field>
+        <field name="model_id" ref="model_vehicle_handover"/>
+        <field name="subject">{{ object.company_id.name }}: acta {{ object.name }} lista para firmar</field>
+        <field name="email_from">{{ (object.user_id.email_formatted or object.company_id.email_formatted or user.email_formatted) }}</field>
+        <field name="partner_to">{{ object.partner_id.id }}</field>
+        <field name="lang">{{ object.partner_id.lang }}</field>
+        <field name="report_template_ids" eval="[(4, ref('wift_vehicle_handover.action_report_vehicle_handover'))]"/>
+        <field name="auto_delete" eval="True"/>
+        <field name="description">Se envía al cliente para que revise y firme el acta desde su celular.</field>
+        <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px;">
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        Hola <t t-out="object.partner_id.name or ''">cliente</t>,
+        <br/><br/>
+        Le enviamos el documento "<t t-out="dict(object._fields['handover_type'].selection).get(object.handover_type, '')">Acta de entrega</t>"
+        <strong t-out="object.name or ''">ACTA/2026/00001</strong>
+        del vehículo <strong t-out="object.vehicle_id.display_name or ''">vehículo</strong>
+        (patente <t t-out="object.license_plate or ''">ABCD12</t>),
+        con <t t-out="'{:,.0f}'.format(object.odometer).replace(',', '.')">0</t> km.
+        <br/><br/>
+        Revise las fotos y observaciones, y fírmela desde el siguiente botón:
+        <br/><br/>
+    </p>
+    <div style="margin: 16px 0px 16px 0px;">
+        <a t-att-href="object.get_base_url() + object.get_portal_url()"
+           style="background-color: #875A7B; padding: 10px 16px; text-decoration: none; color: #fff; border-radius: 5px; font-size: 13px;">
+            Revisar y firmar el acta
+        </a>
+    </div>
+    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+        También va adjunta una copia en PDF para su revisión.
+        <br/><br/>
+        Saludos,<br/>
+        <t t-out="object.user_id.name or object.company_id.name or ''">Wift</t>
+    </p>
+</div>
+        </field>
+    </record>
+</odoo>

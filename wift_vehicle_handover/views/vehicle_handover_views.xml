@@ -1,0 +1,390 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Zona del acta: ventana que se abre al tocar una tarjeta -->
+    <record id="vehicle_handover_line_view_form" model="ir.ui.view">
+        <field name="name">vehicle.handover.line.form</field>
+        <field name="model">vehicle.handover.line</field>
+        <field name="arch" type="xml">
+            <form string="Zona" class="o_handover_line_form">
+                <field name="state" invisible="1"/>
+                <field name="previous_line_id" invisible="1"/>
+                <sheet>
+                    <div class="d-flex align-items-start justify-content-between gap-2">
+                        <div>
+                            <h2 class="mb-0"><field name="zone_id" readonly="1" options="{'no_open': True}"/></h2>
+                            <div class="text-muted" invisible="not zone_instructions">
+                                <i title="Fotos" class="fa fa-camera me-1"/><field name="zone_instructions" class="d-inline"/>
+                            </div>
+                        </div>
+                        <span class="badge rounded-pill text-bg-danger fs-6" invisible="not is_new_damage">
+                            <i title="Alerta" class="fa fa-exclamation-triangle me-1"/>Daño nuevo
+                        </span>
+                    </div>
+
+                    <div class="o_handover_section mt-3">¿En qué estado está?</div>
+                    <field name="condition" widget="selection_badge" readonly="state == 'signed'"/>
+
+                    <div class="o_handover_section mt-3">Fotos</div>
+                    <field name="photo_ids" widget="many2many_binary" string="Agregar fotos"
+                           options="{'accepted_file_extensions': 'image/*'}" readonly="state == 'signed'"/>
+                    <field name="photo_preview" readonly="1" nolabel="1" invisible="not photo_preview" class="d-block mt-2"/>
+
+                    <div class="o_handover_section mt-3">Comentario</div>
+                    <field name="comment" placeholder="Ej.: rayón de 5 cm bajo la manilla de la puerta trasera"
+                           readonly="state == 'signed'"/>
+
+                    <div class="alert alert-light border mt-3 mb-0" role="status" invisible="not previous_line_id">
+                        <i title="Historial" class="fa fa-history me-1"/>En el acta anterior esta zona estaba:
+                        <strong><field name="previous_condition" readonly="1" class="d-inline"/></strong>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="vehicle_handover_view_form" model="ir.ui.view">
+        <field name="name">vehicle.handover.form</field>
+        <field name="model">vehicle.handover</field>
+        <field name="arch" type="xml">
+            <form string="Acta" class="o_handover_form">
+                <header>
+                    <button name="action_confirm" type="object" string="Listo para firmar" class="btn-primary"
+                            icon="fa-check" invisible="state != 'draft'"/>
+                    <button name="action_sign_onsite" type="object" string="Registrar firma en sitio" class="btn-primary"
+                            icon="fa-pencil" invisible="state != 'to_sign'"/>
+                    <button name="action_send_for_signature" type="object" string="Enviar a firma por correo"
+                            icon="fa-envelope" invisible="state not in ('draft', 'to_sign')"/>
+                    <button name="action_preview_portal" type="object" string="Vista del cliente"
+                            icon="fa-eye" invisible="state not in ('to_sign', 'signed')"/>
+                    <button name="action_back_to_draft" type="object" string="Volver a borrador"
+                            invisible="state not in ('to_sign', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Anular"
+                            invisible="state == 'cancel'"
+                            confirm="¿Anular esta acta? Si ya estaba firmada, el PDF firmado se conserva en el historial."/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_sign,signed"/>
+                </header>
+
+                <div class="alert alert-info mb-0 rounded-0 d-flex align-items-center gap-2" role="status"
+                     invisible="state != 'draft' or not handover_type">
+                    <i title="Fotos" class="fa fa-camera fa-lg"/>
+                    <span>Toque cada zona para marcar su estado y sacar las fotos. Luego presione <strong>Listo para firmar</strong>.</span>
+                </div>
+                <div class="alert alert-warning mb-0 rounded-0 d-flex align-items-center gap-2" role="status"
+                     invisible="state != 'to_sign'">
+                    <i title="Firma" class="fa fa-pencil fa-lg"/>
+                    <span>Esperando la firma del cliente: puede firmar aquí en la pestaña <strong>Firmas</strong> o desde el enlace que recibe por correo.</span>
+                </div>
+                <div class="alert alert-success mb-0 rounded-0 d-flex align-items-center gap-2" role="status"
+                     invisible="state != 'signed'">
+                    <i title="Completa" class="fa fa-check-circle fa-lg"/>
+                    <span>Acta firmada por <strong><field name="customer_signed_by" readonly="1" class="d-inline"/></strong>.
+                        El PDF se envió al cliente y quedó en la tarea y la suscripción.</span>
+                </div>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_task" type="object" class="oe_stat_button" icon="fa-tasks"
+                                invisible="not task_id" string="Tarea"/>
+                    </div>
+                    <widget name="web_ribbon" title="Firmada" bg_color="text-bg-success" invisible="state != 'signed'"/>
+                    <widget name="web_ribbon" title="Anulada" bg_color="text-bg-danger" invisible="state != 'cancel'"/>
+                    <field name="direction" invisible="1"/>
+                    <field name="vehicle_role" invisible="1"/>
+                    <field name="vehicle_fuel_type" invisible="1"/>
+
+                    <div class="oe_title">
+                        <div class="text-muted small"><field name="name" readonly="1" class="d-inline"/></div>
+                        <h1 class="mb-1">
+                            <field name="handover_type" placeholder="Seleccione el tipo de acta..."
+                                   readonly="state != 'draft'" class="w-100"/>
+                        </h1>
+                        <div class="d-flex flex-wrap gap-2 align-items-center fs-5">
+                            <span class="o_handover_plate" invisible="not license_plate"><field name="license_plate"/></span>
+                            <field name="vehicle_id" readonly="state != 'draft'" placeholder="Vehículo"
+                                   options="{'no_quick_create': True}" class="flex-grow-1"/>
+                        </div>
+                    </div>
+
+                    <div class="o_handover_tiles row g-2 my-3">
+                        <div class="col-6 col-lg-3">
+                            <div class="o_handover_tile">
+                                <span class="o_handover_tile_label"><i title="Kilometraje" class="fa fa-tachometer me-1"/>Kilometraje</span>
+                                <div class="d-flex align-items-baseline gap-1">
+                                    <field name="odometer" readonly="state != 'draft'" class="o_handover_big"/>
+                                    <field name="odometer_unit" class="text-muted"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3" invisible="vehicle_fuel_type == 'electric'">
+                            <div class="o_handover_tile">
+                                <span class="o_handover_tile_label"><i title="Combustible" class="fa fa-tint me-1"/>Combustible</span>
+                                <field name="fuel_level" widget="selection_badge" readonly="state != 'draft'"/>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3"
+                             invisible="vehicle_fuel_type not in ('electric', 'plug_in_hybrid_diesel', 'plug_in_hybrid_gasoline')">
+                            <div class="o_handover_tile">
+                                <span class="o_handover_tile_label"><i title="Batería" class="fa fa-bolt me-1"/>Batería (%)</span>
+                                <field name="battery_level" readonly="state != 'draft'" class="o_handover_big"/>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3">
+                            <div class="o_handover_tile">
+                                <span class="o_handover_tile_label"><i title="Fotos" class="fa fa-camera me-1"/>Zonas listas</span>
+                                <div class="o_handover_big">
+                                    <field name="zones_done_count" class="d-inline"/> / <field name="zones_total_count" class="d-inline"/>
+                                </div>
+                                <field name="progress" widget="progressbar"/>
+                            </div>
+                        </div>
+                        <div class="col-6 col-lg-3" invisible="not previous_handover_id">
+                            <div class="o_handover_tile">
+                                <span class="o_handover_tile_label"><i title="Km" class="fa fa-road me-1"/>Km desde la entrega</span>
+                                <field name="distance_since_previous" class="o_handover_big"/>
+                                <span class="text-danger fw-bold" invisible="not new_damage_count">
+                                    <i title="Alerta" class="fa fa-exclamation-triangle me-1"/><field name="new_damage_count" class="d-inline"/> daño(s) nuevo(s)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <page string="Zonas y fotos" name="zones">
+                            <field name="line_ids" mode="kanban" readonly="state in ('signed', 'cancel')"
+                                   context="{'form_view_ref': 'wift_vehicle_handover.vehicle_handover_line_view_form'}">
+                                <kanban create="0" delete="0" class="o_handover_zone_kanban">
+                                    <field name="cover_photo_id"/>
+                                    <field name="condition"/>
+                                    <field name="is_new_damage"/>
+                                    <field name="is_complete"/>
+                                    <field name="photo_required"/>
+                                    <templates>
+                                        <t t-name="card" class="p-0 overflow-hidden">
+                                            <div t-attf-class="o_handover_zone_card #{record.is_new_damage.raw_value ? 'is-new-damage' : (record.condition.raw_value != 'ok' ? 'is-damage' : '')}">
+                                                <div class="o_handover_zone_img">
+                                                    <img t-if="record.cover_photo_id.raw_value"
+                                                         t-att-src="'/web/image/' + record.cover_photo_id.raw_value + '/480x320'" alt="Foto"/>
+                                                    <div t-else="" class="o_handover_zone_empty">
+                                                        <i title="Fotos" class="fa fa-camera fa-2x"/>
+                                                        <span t-if="record.photo_required.raw_value">Foto obligatoria</span>
+                                                        <span t-else="">Sin fotos</span>
+                                                    </div>
+                                                    <span class="o_handover_zone_count" t-if="record.photo_count.raw_value">
+                                                        <i title="Fotos" class="fa fa-picture-o me-1"/><field name="photo_count"/>
+                                                    </span>
+                                                </div>
+                                                <div class="p-2">
+                                                    <div class="d-flex justify-content-between align-items-center gap-1">
+                                                        <field name="zone_id" class="fw-bold text-truncate"/>
+                                                        <i t-if="record.is_complete.raw_value" class="fa fa-check-circle text-success" title="Completa"/>
+                                                    </div>
+                                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                                        <field name="condition" widget="badge"
+                                                               decoration-success="condition == 'ok'"
+                                                               decoration-warning="condition in ('dirty', 'other')"
+                                                               decoration-danger="condition in ('scratch', 'dent', 'broken', 'missing')"/>
+                                                        <span t-if="record.is_new_damage.raw_value" class="badge text-bg-danger">Nuevo</span>
+                                                    </div>
+                                                    <field name="comment" class="small text-muted d-block mt-1 o_handover_zone_comment"/>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </templates>
+                                </kanban>
+                            </field>
+                        </page>
+                        <page string="Cliente y contrato" name="customer">
+                            <group>
+                                <group>
+                                    <field name="partner_id" readonly="state != 'draft'" widget="res_partner_many2one"/>
+                                    <field name="task_id" readonly="state != 'draft'"/>
+                                    <field name="project_id" invisible="not project_id"/>
+                                    <field name="sale_order_id" readonly="state != 'draft'"
+                                           domain="[('partner_id', 'child_of', partner_id)] if partner_id else []"/>
+                                </group>
+                                <group>
+                                    <field name="date" readonly="state != 'draft'"/>
+                                    <field name="user_id" readonly="state != 'draft'" widget="many2one_avatar_user"/>
+                                    <field name="vin_sn"/>
+                                    <field name="replaced_vehicle_id" invisible="vehicle_role not in ('link', 'replacement')"
+                                           readonly="state != 'draft'"/>
+                                    <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Accesorios y observaciones" name="accessories">
+                            <group>
+                                <group>
+                                    <field name="keys_count" readonly="state != 'draft'"/>
+                                    <field name="has_spare_tire" widget="boolean_toggle" readonly="state != 'draft'"/>
+                                    <field name="has_jack" widget="boolean_toggle" readonly="state != 'draft'"/>
+                                </group>
+                                <group>
+                                    <field name="has_safety_kit" widget="boolean_toggle" readonly="state != 'draft'"/>
+                                    <field name="has_documents" widget="boolean_toggle" readonly="state != 'draft'"/>
+                                </group>
+                            </group>
+                            <field name="notes" placeholder="Observaciones generales del estado del vehículo..."
+                                   readonly="state != 'draft'"/>
+                        </page>
+                        <page string="Comparación" name="comparison" invisible="direction not in ('return', 'general')">
+                            <group>
+                                <group>
+                                    <field name="previous_handover_id" readonly="state != 'draft'"
+                                           domain="[('vehicle_id', '=', vehicle_id), ('state', '=', 'signed')]"/>
+                                    <field name="previous_odometer" invisible="not previous_handover_id"/>
+                                    <field name="distance_since_previous" invisible="not previous_handover_id"/>
+                                </group>
+                                <group>
+                                    <field name="damage_count"/>
+                                    <field name="new_damage_count" decoration-danger="new_damage_count &gt; 0"/>
+                                </group>
+                            </group>
+                            <field name="line_ids" readonly="1" nolabel="1">
+                                <list decoration-danger="is_new_damage">
+                                    <field name="zone_id"/>
+                                    <field name="previous_condition" string="Antes"/>
+                                    <field name="condition" string="Ahora"/>
+                                    <field name="is_new_damage" widget="boolean"/>
+                                    <field name="comment"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Firmas" name="signatures">
+                            <div class="row g-3">
+                                <div class="col-lg-6">
+                                    <div class="o_handover_tile">
+                                        <span class="o_handover_tile_label"><i title="Cliente" class="fa fa-user me-1"/>Cliente</span>
+                                        <group>
+                                            <field name="customer_signed_by" readonly="state != 'to_sign'" placeholder="Nombre de quien firma"/>
+                                            <field name="customer_signed_on" invisible="not customer_signed_on"/>
+                                            <field name="customer_signed_remotely" invisible="state != 'signed'"/>
+                                        </group>
+                                        <field name="customer_signature" widget="signature"
+                                               options="{'full_name': 'customer_signed_by', 'size': [0, 180]}"
+                                               readonly="state != 'to_sign'"/>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="o_handover_tile">
+                                        <span class="o_handover_tile_label"><i title="Responsable" class="fa fa-id-badge me-1"/>Responsable Wift</span>
+                                        <field name="user_signature" widget="signature"
+                                               options="{'full_name': 'user_id', 'size': [0, 180]}"
+                                               readonly="state not in ('draft', 'to_sign')"/>
+                                    </div>
+                                </div>
+                            </div>
+                            <group invisible="not signed_pdf" class="mt-3">
+                                <field name="signed_pdf_name" invisible="1"/>
+                                <field name="signed_pdf" filename="signed_pdf_name"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="vehicle_handover_view_list" model="ir.ui.view">
+        <field name="name">vehicle.handover.list</field>
+        <field name="model">vehicle.handover</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'" decoration-info="state == 'to_sign'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="handover_type"/>
+                <field name="vehicle_id"/>
+                <field name="license_plate"/>
+                <field name="partner_id"/>
+                <field name="odometer"/>
+                <field name="project_id" optional="show"/>
+                <field name="task_id" optional="show"/>
+                <field name="sale_order_id" optional="show"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="new_damage_count" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'signed'"
+                       decoration-info="state == 'to_sign'" decoration-danger="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="vehicle_handover_view_kanban" model="ir.ui.view">
+        <field name="name">vehicle.handover.kanban</field>
+        <field name="model">vehicle.handover</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1">
+                <field name="direction"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div>
+                                <span class="o_handover_plate"><field name="license_plate"/></span>
+                                <field name="name" class="text-muted small ms-1"/>
+                            </div>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'draft': 'default', 'to_sign': 'warning', 'signed': 'success', 'cancel': 'danger'}}"/>
+                        </div>
+                        <field name="handover_type" class="fw-bold mt-1"/>
+                        <field name="vehicle_id" class="text-muted"/>
+                        <div class="d-flex justify-content-between mt-1">
+                            <field name="partner_id"/>
+                            <field name="date" widget="date" class="text-muted"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="vehicle_handover_view_search" model="ir.ui.view">
+        <field name="name">vehicle.handover.search</field>
+        <field name="model">vehicle.handover</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="license_plate"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="sale_order_id"/>
+                <filter name="my" string="Mis actas" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="general" string="Generales" domain="[('direction', '=', 'general')]"/>
+                <filter name="delivery" string="Entregas" domain="[('direction', '=', 'delivery')]"/>
+                <filter name="return" string="Devoluciones" domain="[('direction', '=', 'return')]"/>
+                <separator/>
+                <filter name="role_main" string="Vehículo titular" domain="[('vehicle_role', '=', 'main')]"/>
+                <filter name="role_replacement" string="Vehículo de reemplazo" domain="[('vehicle_role', '=', 'replacement')]"/>
+                <filter name="role_link" string="Vehículo de enlace" domain="[('vehicle_role', '=', 'link')]"/>
+                <separator/>
+                <filter name="to_sign" string="Por firmar" domain="[('state', '=', 'to_sign')]"/>
+                <filter name="signed" string="Firmadas" domain="[('state', '=', 'signed')]"/>
+                <separator/>
+                <filter name="date" string="Fecha" date="date"/>
+                <group>
+                    <filter name="group_type" string="Tipo de acta" context="{'group_by': 'handover_type'}"/>
+                    <filter name="group_direction" string="Movimiento" context="{'group_by': 'direction'}"/>
+                    <filter name="group_role" string="Tipo de vehículo" context="{'group_by': 'vehicle_role'}"/>
+                    <filter name="group_state" string="Estado" context="{'group_by': 'state'}"/>
+                    <filter name="group_project" string="Proyecto" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_vehicle" string="Vehículo" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="group_partner" string="Cliente" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vehicle_handover" model="ir.actions.act_window">
+        <field name="name">Actas</field>
+        <field name="res_model">vehicle.handover</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="vehicle_handover_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Cree la primera acta de entrega</p>
+            <p>Registre kilometraje, combustible, fotos por zona y la firma del cliente.
+               El PDF firmado queda en la tarea y en el contrato.</p>
+        </field>
+    </record>
+</odoo>
