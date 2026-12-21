@@ -13,7 +13,7 @@ está activada para este repositorio). PDF de ejemplo: [`docs/ejemplo-acta-devol
 
 ## Flujo
 
-1. Cada contrato es una **tarea** (por ejemplo `C0142 PRTK45 Toyota Hilux 2.4 4x4`) del proyecto
+1. Cada contrato es una **tarea** (por ejemplo `C0142 PRTK-45 Toyota Hilux 2.4 4x4`) del proyecto
    *Suscripciones*, con su vehículo y su suscripción.
 2. Desde la tarea, **Nueva acta**: se elige uno de los 7 tipos (general; entrega o devolución de vehículo
    de enlace, de reemplazo o titular). El auto, el kilometraje, el cliente y la suscripción se completan solos.
