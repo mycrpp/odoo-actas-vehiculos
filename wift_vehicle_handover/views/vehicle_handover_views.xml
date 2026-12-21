@@ -21,7 +21,7 @@
                         </span>
                     </div>
 
-                    <div class="o_handover_section mt-3">¿En qué estado está?</div>
+                    <div class="o_handover_section mt-3">¿En qué estado está? Márquelo según lo que ve al inspeccionar</div>
                     <field name="condition" widget="selection_badge" readonly="state == 'signed'"/>
 
                     <div class="o_handover_section mt-3">Fotos</div>
@@ -67,7 +67,7 @@
                 <div class="alert alert-info mb-0 rounded-0 d-flex align-items-center gap-2" role="status"
                      invisible="state != 'draft' or not handover_type">
                     <i title="Fotos" class="fa fa-camera fa-lg"/>
-                    <span>Toque cada zona para marcar su estado y sacar las fotos. Luego presione <strong>Listo para firmar</strong>.</span>
+                    <span>Revise el vehículo y toque cada zona para marcar usted su estado, describir los daños y sacar las fotos. Luego presione <strong>Listo para firmar</strong>.</span>
                 </div>
                 <div class="alert alert-warning mb-0 rounded-0 d-flex align-items-center gap-2" role="status"
                      invisible="state != 'to_sign'">

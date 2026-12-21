@@ -13,11 +13,13 @@ está activada para este repositorio). PDF de ejemplo: [`docs/ejemplo-acta-devol
 
 ## Flujo
 
-1. Cada contrato es un **proyecto** y cada auto es una **tarea** con su vehículo.
+1. Cada contrato es una **tarea** (por ejemplo `C0142 PRTK45 Toyota Hilux 2.4 4x4`) del proyecto
+   *Suscripciones*, con su vehículo y su suscripción.
 2. Desde la tarea, **Nueva acta**: se elige uno de los 7 tipos (general; entrega o devolución de vehículo
    de enlace, de reemplazo o titular). El auto, el kilometraje, el cliente y la suscripción se completan solos.
-3. Se marca el estado de cada zona, con fotos y comentario. Las devoluciones se comparan con la última
-   entrega y los daños nuevos quedan en rojo.
+3. **Quien inspecciona marca a mano** el estado de cada zona (sin daño, rayón, abolladura...), con fotos y
+   comentario; Odoo no analiza las fotos. En las devoluciones, Odoo compara lo marcado con lo que se
+   marcó en la última entrega y destaca en rojo las zonas que pasaron de "sin daño" a tener daño.
 4. El cliente firma en la tablet o recibe un correo y firma desde su celular (portal de Odoo, sin la app Sign).
 5. Al firmar se genera el PDF, se envía al cliente, queda en el chatter de la tarea y de la suscripción,
    se actualiza el odómetro y el acta queda bloqueada.

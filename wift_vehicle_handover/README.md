@@ -18,7 +18,8 @@ con fotos por zona, kilometraje, combustible o batería, accesorios, observacion
 - **Zonas con fotos**: al crear el acta se cargan las zonas configuradas (frontal, laterales, trasera,
   interior, tablero, maletero, etc.). Cada zona tiene estado (sin daño, rayón, abolladura...),
   comentario y varias fotos (desde el celular se abre la cámara). Las zonas y cuáles exigen foto se
-  configuran en *Actas > Configuración > Zonas del vehículo*.
+  configuran en *Actas > Configuración > Zonas del vehículo*. **Los daños los marca a mano quien inspecciona**:
+  Odoo no analiza las fotos.
 - **Estados**: Borrador → Por firmar → Firmada (bloqueada) / Anulada. "Listo para firmar" valida que
   haya kilometraje y las fotos obligatorias.
 - **Firma en sitio**: pestaña *Firmas*, el cliente firma en la tablet o celular y se presiona
@@ -31,7 +32,7 @@ con fotos por zona, kilometraje, combustible o batería, accesorios, observacion
   vehículo.
 - **Comparación**: en devoluciones se busca la última entrega firmada del mismo vehículo (en actas
   generales, la última acta firmada),
-  se calculan los km recorridos y se marcan en rojo los **daños nuevos** por zona.
+  se calculan los km recorridos y se destacan en rojo los **daños nuevos**: zonas que quien inspecciona marcó con daño y que en la entrega estaban marcadas sin daño.
 - **Botones**: "Nueva acta" y contador de actas en la tarea; contador en el proyecto (actas de todos
   sus autos, agrupadas por vehículo), en la suscripción y en el vehículo.
   La tarea tiene un campo *Vehículo* que se usa por defecto en sus actas.

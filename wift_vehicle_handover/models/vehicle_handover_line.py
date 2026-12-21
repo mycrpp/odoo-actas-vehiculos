@@ -40,7 +40,10 @@ class VehicleHandoverLine(models.Model):
         "vehicle.handover.line", "Zona en acta anterior", compute="_compute_previous_line")
     previous_condition = fields.Selection(
         CONDITIONS, "Estado anterior", compute="_compute_previous_line")
-    is_new_damage = fields.Boolean("Daño nuevo", compute="_compute_previous_line")
+    is_new_damage = fields.Boolean(
+        "Daño nuevo", compute="_compute_previous_line",
+        help="Se marca cuando quien inspecciona registró un daño en una zona que en el acta anterior estaba sin daño. "
+             "Odoo no detecta daños en las fotos: solo compara lo que se marcó en cada acta.")
 
     @api.depends("photo_ids", "zone_id.photo_required")
     def _compute_photo_count(self):
